@@ -1,5 +1,8 @@
-# 拾阶 · 原生微信小程序
-解压后在微信开发者工具导入含 project.config.json 的目录。touristappid 是占位值，若提示无效，选择测试号或填写自己的小程序 AppID。无须 npm、云服务或服务器。点击编译。预览真机时按工具提示绑定有权限的 AppID。
+# 拾阶知行 · 原生微信小程序
+
+[开发入口](AGENTS.md) · [需求](PRD.md) · [学习规则](LEARNING.md) · [路线图](ROADMAP.md) · [当前进度](PROGRESS.md)
+
+解压后在微信开发者工具导入含 project.config.json 的目录。项目已配置 AppID，请使用有开发权限的账号。无须 npm、云服务或服务器。点击编译。预览真机时按工具提示绑定有权限的 AppID。
 下载 https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html
 
 ## 第一轮验收
