@@ -1,0 +1,19 @@
+page{background:#f4f6ef;color:#193d35;font-size:29rpx;line-height:1.65}
+.wrap{padding:42rpx 34rpx 210rpx}
+.title{font-size:58rpx;font-weight:700;margin:6rpx 0 30rpx}
+.small{font-size:25rpx;color:#587268;margin:10rpx 0}
+.hero,.box{border-radius:32rpx;padding:32rpx;margin:22rpx 0;background:white;overflow-wrap:anywhere}
+.hero,button{background:#124c40;color:white}
+.big{font-size:100rpx;line-height:1.4;font-weight:bold;color:#daf595}
+.big text{font-size:32rpx}
+button{border-radius:24rpx;font-size:30rpx;margin:25rpx 0;padding:8rpx}
+button::after{border:0}
+.lime{background:#daf595;color:#123f36;margin-bottom:0}
+.bold{font-size:34rpx;font-weight:bold;margin-bottom:18rpx}
+.row{display:flex;justify-content:space-between;margin:26rpx 0;align-items:center}
+.row text,.chips text{display:inline-block;padding:12rpx 16rpx;font-size:26rpx;border-radius:20rpx}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;margin:0;padding:20rpx 40rpx calc(22rpx + env(safe-area-inset-bottom))}
+.sel{color:white;background:#124c40}
+.light,.good{background:#d7edda;color:#164332}
+.bad{background:#ffe0d7}
+input,textarea,picker{padding:24rpx 0;border-bottom:1px solid #e2ece6;width:100%}
