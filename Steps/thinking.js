@@ -14,12 +14,16 @@ const rows=[
 ['拆解问题','最后的座位','活动限 40 人。已报名 32 人，其中 4 人明确取消，另留 3 个工作人员名额，工作人员未报名。还能接收 10 人吗？','差 1 个名额|刚好够|还多 2 个','实际占用是 32 减 4 再加 3|取消的人仍要占位|预留名额也能给新来的人','先更新实际占用，再计算剩余。40 减 31 等于 9。']
 ]
 const cases=rows.map(([skill,title,q,a,b,why],i)=>({skill,title,q,options:a.split('|'),reasons:b.split('|'),why,id:['cause','cost','source','plan'][Math.floor(i/3)]+i%3,delay:[0,2,7][i%3]}))
+// 原题按推理负荷标注，解锁日期仍由原规则决定。
+const tiers={cause0:1,cause1:2,cause2:1,cost0:1,cost1:1,cost2:3,source0:1,source1:1,source2:2,plan0:1,plan1:2,plan2:2}
+cases.forEach(c=>{c.tier=tiers[c.id]})
+cases.push(...require('./drills'))
 function available(log,day){
  return cases.filter(c=>{
   if(log.some(x=>x.id===c.id))return false
   const first=log.find(x=>x.id===c.id.slice(0,-1)+'0')
   return !c.delay||first&&day>=first.day+c.delay
- }).sort((a,b)=>a.delay-b.delay)
+ }).sort((a,b)=>Number(!!b.delay)-Number(!!a.delay)||a.tier-b.tier)
 }
 function summary(log){
  const later=log.filter(x=>x.delay),both=x=>x.ok&&x.reason

@@ -2,10 +2,15 @@
 <block wx:if="{{mode==='home'}}">
  <view class="eyebrow">拾阶知行　 /　 思维练习</view>
  <view class="title">今天，先想一步</view>
+ <view wx:if="{{!resume}}" class="row tiers">
+  <text wx:for="{{names}}" wx:key="*this" data-i="{{index}}" bindtap="filterTier" class="{{tier===index?'sel':''}}">{{item}}</text>
+ </view>
+ <view class="small">{{resume?'先完成已保存的题目，即可切换难度':tips[tier]}}</view>
  <view class="hero">
   <view class="hint">今日可练　 ·　 全程点选</view>
   <view class="big">{{ready}} <text>个情境</text></view>
   <view wx:if="{{ready}}">先做判断，再找依据。每题只记录首次提交。</view>
+  <view wx:elif="{{other}}">这档暂时没有新题，切到「全部」还有 {{other}} 道可练。</view>
   <view wx:elif="{{wait}}">{{wait}} 天后解锁新情境。先回看一次自己的选择吧。</view>
   <view wx:else>本组已完成。回看下方记录，比较不同情境的解法。</view>
   <button wx:if="{{ready}}" class="lime" bindtap="start">{{resume?'继续上次练习':'开始一题'}}　→</button>
@@ -20,12 +25,15 @@
   <view wx:if="{{practiceStatus.report.revision}}">反例 · {{practiceStatus.report.revision}}</view>
  </view>
  <view class="box">
-  <view class="bold">我的表现</view>
+  <view class="bold">分档表现</view>
+  <view class="small">难度　·　可练数　　　　两项正确 / 已答</view>
+  <view class="line" wx:for="{{breakdown}}" wx:key="name">{{item.name}} · {{item.ready}} 道可练 <text>{{item.n?item.hits+' / '+item.n:'尚未作答'}}</text></view>
+  <view class="bold">全部难度</view>
   <view class="line">判断与依据都正确 <text>{{stats.hits}} / {{stats.n}}</text></view>
   <view class="line">其中很确定 / 猜对 <text>{{stats.sure}} / {{stats.guessed}} 次</text></view>
   <view class="line">延迟新题两项都对 <text>{{stats.later?stats.transfer+' / '+stats.later:'暂无记录'}}</text></view>
   <view class="line">很确定但有误 <text>{{stats.over}} 次</text></view>
-  <view class="small">初练后第 2 天和第 7 天开放新情境。结果只反映这组题的表现。</view>
+  <view class="small">部分题初练后第 2 天和第 7 天解锁。结果只反映这组题的表现。</view>
  </view>
  <view wx:if="{{stats.n}}" class="bold">回看思路</view>
  <view class="line past" wx:for="{{history}}" wx:key="id" data-id="{{item.id}}" bindtap="review">{{item.title}}<text>{{item.ok&&item.reason?'两项正确':'回看解析'}}　›</text></view>
@@ -57,6 +65,7 @@
 </block>
 <block wx:elif="{{mode==='play'}}">
  <view class="eyebrow" bindtap="home">‹　返回并保留进度</view>
+ <view class="small">{{names[c.tier]}} · {{tips[c.tier]}}</view>
  <view class="title">{{c.title}}</view>
  <view class="box">{{c.q}}</view>
  <view class="bold">01　你的判断</view>
@@ -74,7 +83,7 @@
  </block>
 </block>
 <block wx:else>
- <view class="eyebrow">{{c.skill}}　 /　 {{levels[result.conf]}}</view>
+ <view class="eyebrow">{{names[c.tier]}} · {{c.skill}}　 /　 {{levels[result.conf]}}</view>
  <view class="title">{{result.ok?(result.reason?'两项都对':'再看判断依据'):(result.reason?'依据对了，再看结论':'换个角度想')}}</view>
  <view class="box">{{c.q}}
  <view class="small">你的判断 · {{result.ok?'正确':'有误'}}</view>{{result.pick}}

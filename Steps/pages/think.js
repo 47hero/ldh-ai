@@ -15,13 +15,28 @@ function shuffle(a){
 }
 Page(Object.assign({},practice.methods,{
  today:day,
- data:{mode:'home',levels:['猜的','有些把握','很确定']},
+ data:{mode:'home',tier:0,names:['全部','基础','进阶','挑战'],tips:['到期新题优先，其余由浅入深','找出关键条件，区分事实与推测','排除干扰，串联两步以上的推理','比较多种解释，验证反例与边界'],levels:['猜的','有些把握','很确定']},
  onLoad(){this.db=wx.getStorageSync(key)||{log:[],draft:null};this.home()},
  onShow(){if(this.db&&this.data.mode==='home')this.home()},
+ filterTier(e){
+  if(this.db.draft)return
+  this.setData({tier:Number(e.currentTarget.dataset.i)})
+  this.home()
+ },
  home(){
   const log=this.db.log,now=day()
-  this.queue=available(log,now)
-  const waits=cases.filter(c=>c.delay&&!log.some(x=>x.id===c.id)).map(c=>{
+  const all=available(log,now)
+  const tier=this.data.tier
+  const matches=c=>!tier||c.tier===tier
+  this.queue=all.filter(matches)
+  if(this.db.draft&&!this.queue.some(c=>c.id===this.db.draft.id))this.queue=all
+  const breakdown=this.data.names.slice(1).map((name,i)=>{
+   const group=cases.filter(c=>c.tier===i+1)
+   const done=log.filter(x=>group.some(c=>c.id===x.id))
+   return {name,total:group.length,n:done.length,hits:summary(done).hits,ready:all.filter(c=>c.tier===i+1).length}
+  })
+  this.setData({breakdown,other:all.length-this.queue.length})
+  const waits=cases.filter(c=>matches(c)&&c.delay&&!log.some(x=>x.id===c.id)).map(c=>{
    const f=log.find(x=>x.id===c.id.slice(0,-1)+'0')
    return f?f.day+c.delay-now:Infinity
   }).filter(x=>x>0&&isFinite(x))
