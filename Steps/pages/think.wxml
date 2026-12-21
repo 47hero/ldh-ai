@@ -11,6 +11,15 @@
   <button wx:if="{{ready}}" class="lime" bindtap="start">{{resume?'继续上次练习':'开始一题'}}　→</button>
  </view>
  <view class="box">
+  <view class="bold">动手推理　{{practiceStatus.count}} / {{practiceStatus.total}}</view>
+  <view wx:if="{{practiceStatus.error}}">暂时无法读取，原记录已保留。</view>
+  <button class="light" wx:elif="{{practiceStatus.available}}" bindtap="beginPractice">{{practiceStatus.resume?'继续推理':'试一个新情境'}}</button>
+  <view wx:elif="{{practiceStatus.wait}}">{{practiceStatus.wait}} 天后开放新情境</view>
+  <view wx:else>本组已完成，暂无新题。</view>
+  <view class="small">延迟题独立答对　{{practiceStatus.report.n?practiceStatus.report.hits+' / '+practiceStatus.report.n:'暂无记录'}}　求助 {{practiceStatus.report.help||0}} 次</view>
+  <view wx:if="{{practiceStatus.report.revision}}">反例 · {{practiceStatus.report.revision}}</view>
+ </view>
+ <view class="box">
   <view class="bold">我的表现</view>
   <view class="line">判断与依据都正确 <text>{{stats.hits}} / {{stats.n}}</text></view>
   <view class="line">其中很确定 / 猜对 <text>{{stats.sure}} / {{stats.guessed}} 次</text></view>
@@ -21,6 +30,30 @@
  <view wx:if="{{stats.n}}" class="bold">回看思路</view>
  <view class="line past" wx:for="{{history}}" wx:key="id" data-id="{{item.id}}" bindtap="review">{{item.title}}<text>{{item.ok&&item.reason?'两项正确':'回看解析'}}　›</text></view>
  <button class="light" bindtap="library">其他练习 · 原题库</button>
+</block>
+<block wx:elif="{{mode==='practice'||mode==='checked'}}">
+ <view class="eyebrow" bindtap="home">‹　返回今日</view>
+ <view class="title">{{task.title}}</view>
+ <view class="box">{{task.q}}</view>
+ <view wx:if="{{task.extra&&attempt.initial!==-1}}" class="hero">首次判断 · {{task.cards[attempt.initial]}}<view>{{task.extra}}</view></view>
+ <block wx:if="{{mode==='practice'}}">
+  <view wx:if="{{task.answer.length>1}}" class="small">已选 {{attempt.picks.length}} / {{task.answer.length}} · 再点已选卡片可撤销</view>
+  <view class="option card {{attempt.picks[0]===index||attempt.picks[1]===index||attempt.picks[2]===index?'chosen':''}}" wx:for="{{task.cards}}" wx:key="*this" bindtap="changePractice" data-action="card" data-i="{{index}}">
+   <text wx:if="{{task.kind==='order'}}">{{attempt.picks[0]===index?'① ':attempt.picks[1]===index?'② ':attempt.picks[2]===index?'③ ':''}}</text>{{item}}
+  </view>
+  <view wx:if="{{task.hint}}" class="small" bindtap="changePractice" data-action="help">{{attempt.help?task.hint:'看一个提示（记录为求助）'}}</view>
+  <block wx:if="{{attempt.picks.length===task.answer.length}}">
+   <view>有多大把握？</view>
+   <view class="row"><text wx:for="{{levels}}" wx:key="*this" class="{{attempt.conf===index?'sel':''}}" data-i="{{index}}" data-action="conf" bindtap="changePractice">{{item}}</text></view>
+   <button disabled="{{attempt.conf===-1}}" bindtap="finishPractice">确认提交</button>
+  </block>
+ </block>
+ <block wx:else>
+  <view class="bold">{{attempt.ok?'判断正确':'再核对一步'}}{{attempt.help?' · 已求助':''}}</view>
+  <view wx:for="{{attempt.picks}}" wx:key="*this">{{index+1}}. {{task.cards[item]}}</view>
+  <view class="hero">{{task.why}}</view>
+  <button bindtap="home">回到今日</button>
+ </block>
 </block>
 <block wx:elif="{{mode==='play'}}">
  <view class="eyebrow" bindtap="home">‹　返回并保留进度</view>

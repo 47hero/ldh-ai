@@ -14,7 +14,7 @@ const D=Date
 let now=0
 global.Date=class extends D{constructor(){super(2026,11,31+now)}}
 global.Page=p=>{page=p;p.setData=o=>Object.assign(p.data,o)}
-global.wx={getStorageSync:()=>db,setStorageSync:(k,v)=>db=v,pageScrollTo(){}}
+global.wx={getStorageSync:k=>k==='steps.think.v1'?db:'',setStorageSync:(k,v)=>db=v,pageScrollTo(){}}
 require('./pages/think')
 page.onLoad()
 const tap=(field,i)=>page.choose({currentTarget:{dataset:{field,i}}})

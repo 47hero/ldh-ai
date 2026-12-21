@@ -1,3 +1,4 @@
+const practice=require('./practice')
 const {cases,available,summary}=require('../thinking')
 const key='steps.think.v1'
 function day(){
@@ -12,7 +13,8 @@ function shuffle(a){
  }
  return b
 }
-Page({
+Page(Object.assign({},practice.methods,{
+ today:day,
  data:{mode:'home',levels:['猜的','有些把握','很确定']},
  onLoad(){this.db=wx.getStorageSync(key)||{log:[],draft:null};this.home()},
  onShow(){if(this.db&&this.data.mode==='home')this.home()},
@@ -23,7 +25,7 @@ Page({
    const f=log.find(x=>x.id===c.id.slice(0,-1)+'0')
    return f?f.day+c.delay-now:Infinity
   }).filter(x=>x>0&&isFinite(x))
-  this.setData({mode:'home',ready:this.queue.length,wait:waits.length?Math.min(...waits):0,stats:summary(log),resume:!!this.db.draft,history:log.slice().reverse().map(x=>({...x,title:cases.find(c=>c.id===x.id).title}))})
+  this.setData({mode:'home',practiceStatus:practice.status(this,now),ready:this.queue.length,wait:waits.length?Math.min(...waits):0,stats:summary(log),resume:!!this.db.draft,history:log.slice().reverse().map(x=>({...x,title:cases.find(c=>c.id===x.id).title}))})
  },
  save(db){
   try{wx.setStorageSync(key,db)}catch(e){wx.showToast({title:'保存失败，请重试',icon:'none'});return false}
@@ -52,4 +54,4 @@ Page({
  feedback(result){this.setData({mode:'result',result,c:cases.find(c=>c.id===result.id)});wx.pageScrollTo({scrollTop:0,duration:0})},
  review(e){this.feedback(this.db.log.find(x=>x.id===e.currentTarget.dataset.id))},
  library(){wx.navigateTo({url:'/pages/main'})}
-})
+}))
