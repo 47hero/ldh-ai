@@ -1,0 +1,55 @@
+const {cases,available,summary}=require('../thinking')
+const key='steps.think.v1'
+function day(){
+ const d=new Date()
+ return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000
+}
+function shuffle(a){
+ const b=a.slice()
+ for(let i=b.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1)),v=b[i]
+  b[i]=b[j];b[j]=v
+ }
+ return b
+}
+Page({
+ data:{mode:'home',levels:['猜的','有些把握','很确定']},
+ onLoad(){this.db=wx.getStorageSync(key)||{log:[],draft:null};this.home()},
+ onShow(){if(this.db&&this.data.mode==='home')this.home()},
+ home(){
+  const log=this.db.log,now=day()
+  this.queue=available(log,now)
+  const waits=cases.filter(c=>c.delay&&!log.some(x=>x.id===c.id)).map(c=>{
+   const f=log.find(x=>x.id===c.id.slice(0,-1)+'0')
+   return f?f.day+c.delay-now:Infinity
+  }).filter(x=>x>0&&isFinite(x))
+  this.setData({mode:'home',ready:this.queue.length,wait:waits.length?Math.min(...waits):0,stats:summary(log),resume:!!this.db.draft,history:log.slice().reverse().map(x=>({...x,title:cases.find(c=>c.id===x.id).title}))})
+ },
+ save(db){
+  try{wx.setStorageSync(key,db)}catch(e){wx.showToast({title:'保存失败，请重试',icon:'none'});return false}
+  this.db=db;return true
+ },
+ start(){
+  if(this.data.mode!=='home'||!this.queue.length)return
+  const d=this.db.draft,c=d?cases.find(x=>x.id===d.id):this.queue[0]
+  const draft=d||{id:c.id,options:shuffle(c.options),reasons:shuffle(c.reasons),pick:'',reason:'',conf:-1}
+  if(this.save({log:this.db.log,draft}))this.setData({mode:'play',c,draft})
+ },
+ choose(e){
+  if(this.data.mode!=='play')return
+  const {field,i}=e.currentTarget.dataset,d=this.db.draft
+  if(!['pick','reason','conf'].includes(field)||field!=='pick'&&!d.pick)return
+  if(field==='pick'&&d.pick)return
+  const draft={...d,[field]:field==='conf'?Number(i):d[field==='pick'?'options':'reasons'][i]}
+  if(this.save({log:this.db.log,draft}))this.setData({draft})
+ },
+ submit(){
+  const d=this.db.draft,c=this.data.c
+  if(!d||!d.reason||d.conf<0||this.data.mode!=='play')return
+  const result={...d,day:day(),delay:c.delay,ok:d.pick===c.options[0],reason:d.reason===c.reasons[0],selectedReason:d.reason}
+  if(this.save({draft:null,log:this.db.log.concat(result)}))this.feedback(result)
+ },
+ feedback(result){this.setData({mode:'result',result,c:cases.find(c=>c.id===result.id)});wx.pageScrollTo({scrollTop:0,duration:0})},
+ review(e){this.feedback(this.db.log.find(x=>x.id===e.currentTarget.dataset.id))},
+ library(){wx.navigateTo({url:'/pages/main'})}
+})

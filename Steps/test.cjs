@@ -21,4 +21,7 @@ assert.equal(db.items[1].bad,false)
 p.submit({detail:{value:{tag:'test',q:'q',a:'a',b:'b',c:'c',why:'why'}}})
 assert.equal(p.data.total,17)
 p.start(ev('16'));p.skip();assert.equal(p.data.mode,'pause');p.next();p.show();p.choose(ev('',0));p.reason(ev('',4));p.grade(ev('no'));assert(db.items[16].bad)
+global.Date=D
+require("./thinking.test.cjs")
 console.log('ok')
+

@@ -1,6 +1,6 @@
 <view class="wrap">
 <block wx:if="{{mode==='home'}}">
- <view class="small">拾阶　/　个人自习室</view>
+ <view class="small">拾阶知行　/　其他练习</view>
  <view class="title">{{tabs[tab]}}</view>
  <block wx:if="{{tab===0}}">
  <view class="hero">
@@ -54,3 +54,4 @@
  <block wx:elif="{{mode==='pause'}}"><view class="box">剩余 {{left}} 题都跳过了。现在回看，或返回结束本轮。</view><button bindtap="next">回看跳过的题</button></block>
  <block wx:else><view class="title">本轮完成</view><view class="hero">答对 {{right}} / {{count}} 题，含猜对的题。<view>请合上解析，用自己的话复述最难的一步。</view></view><button bindtap="exit">完成复盘</button></block>
 </block></view>
+

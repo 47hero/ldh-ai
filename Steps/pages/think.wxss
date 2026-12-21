@@ -1,0 +1,13 @@
+@import "./main.wxss";
+.wrap{padding-bottom:100rpx}
+.title{font-size:49rpx}
+.eyebrow,.hint{color:#28654e;font-size:26rpx;font-weight:600;letter-spacing:2rpx}
+.hint{color:#daf595;margin-bottom:10rpx}
+.line{display:flex;justify-content:space-between;padding:16rpx 0;border-bottom:1px solid #e5eae1}
+.line text{font-weight:bold;color:#20614f}
+.past{padding:24rpx 4rpx}
+.option{background:white;padding:23rpx 26rpx;margin:14rpx 0;border:3rpx solid transparent;border-radius:23rpx}
+.chosen{background:#e2f2d2;border-color:#28654e}
+.bold{margin-top:30rpx;font-size:31rpx}
+.row text{padding:18rpx 22rpx;background:white}
+.row .sel{background:#124c40}
